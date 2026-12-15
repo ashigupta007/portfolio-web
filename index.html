@@ -28,6 +28,24 @@
 
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./demos.css" />
+  <!-- AI build intro (src/build). Decided before first paint so finished content
+       never flashes: once per session, never with reduced motion or a deep link,
+       always with ?build. If the engine hasn't taken over within 3s, the page shows. -->
+  <style>html.bx-boot .site-nav,html.bx-boot main,html.bx-boot footer,html.bx-boot #ambient{opacity:0}</style>
+  <script>
+    (function () {
+      try {
+        var d = document.documentElement;
+        var force = /[?&]build(?:[=&]|$)/.test(location.search);
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!force && (location.hash || sessionStorage.getItem("bx:v1"))) return;
+        // a forced replay always starts from the top, even on a reload mid-page
+        if (force) history.scrollRestoration = "manual";
+        d.classList.add("bx-boot");
+        setTimeout(function () { if (!d.classList.contains("bx-live")) d.classList.remove("bx-boot"); }, 3000);
+      } catch (e) {}
+    })();
+  </script>
   <noscript>
     <style>
       [data-reveal], [data-split], .hero-eyebrow, .hero-positioning, .hero-statement,

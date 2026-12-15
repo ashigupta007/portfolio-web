@@ -30,6 +30,14 @@ function init() {
   initClickTracking();
   initLeadModal();
 
+  // the AI build intro — only fetched when the head snippet chose to play it;
+  // registered after initReveals so it sees the split headings it will type
+  if (document.documentElement.classList.contains("bx-boot")) {
+    import("./src/build/index.js")
+      .then((m) => m.startBuild())
+      .catch(() => document.documentElement.classList.remove("bx-boot"));
+  }
+
   // hero entrance — after first paint so the masks animate
   requestAnimationFrame(() =>
     requestAnimationFrame(() => document.body.classList.add("is-loaded"))

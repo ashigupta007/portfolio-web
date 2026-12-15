@@ -272,6 +272,7 @@ src/audit/
   sample.js                 renders the score, severity, findings, pricing, matrix
 src/case/
   entry.js                  /work/<slug> entry: nav, menu, the "All work" back link
+src/build/                  the AI build intro, lazy — see §18
 partials/                   shared HTML, inlined at build and dev time (see §15)
 work/
   case.css                  the page around a case study
@@ -520,3 +521,66 @@ Two things worth keeping right:
 - **`og:image` must be an absolute URL.** Relative paths are ignored by most crawlers.
 - Keep `og:image:width`/`height` accurate (1200x630). Some platforms lay the card out from those
   numbers before the image itself has downloaded.
+
+---
+
+## 18. AI build intro — the page assembles itself
+
+On a visitor's first homepage view of a session, the page starts as an empty canvas and six
+simulated agents build the **real DOM** in front of them — then hand over the untouched site.
+Nothing is duplicated, screenshotted or mocked: every layer is an existing element, and every
+inline style and text node the build touches is restored exactly when that layer is done.
+
+```
+src/build/
+  engine.js    virtual clock + cancellable tweens on the shared rAF loop, easing/spring,
+               seeded RNG, overlay layer (boxes, handles, labels), agent cursors
+  effects.js   reusable construction primitives: frame · type · place (+ resize) · chips ·
+               refine · inspect · align · grid · atmosphere · verify
+  plan.js      the construction plan — the page mapped to layers, roles and dependencies
+  index.js     orchestrator: units/tasks/scenes, dependency-aware scheduler, camera,
+               status pill, skip/replay, session policy, failsafes
+  build.css    unit states, design-tool chrome, cursors, pill
+```
+
+**Agents and roles.** Layout (frames, grid, rules), Typography (headings, labels), Copy (body text,
+streamed word by word), Components (buttons, live demos, art, tags), Style (temporary value → the
+real token: fill, ink, stroke, radius, shadow, type size, the ambient light), QA (measured readouts —
+size, contrast, alignment — and per-section sign-off). Roles are visual simulation; no model is called.
+
+**Layers.** `plan.js` registers ~215 units (fewer on mobile, where hidden nav links are skipped); the
+pill counts exactly those. A unit is hidden with `opacity` only (`[data-bx="pending"]`), so layout
+never moves; effects animate only paint properties — `clip-path`, `translate`, `scale`, `opacity`,
+colours. Text is typed by wrapping the real text nodes in spans and putting the same nodes back.
+A child unit always waits for its nearest registered parent (container before contents).
+
+**Scenes and the camera.** The hero builds at once. Every other section is a scene that starts when
+it scrolls into view. When a section's on-screen work is done, the camera glides to the next one (or
+nudges down a tall section); the visitor's first wheel, touch, click or scroll key hands control
+back to them for good, after which sections build as they arrive. A section scrolled past is
+finished instantly; at most three build at once. When the camera has carried the whole build, the
+page fades back to the top for the hand-over.
+
+**Playback policy** (decided by the inline snippet in `<head>`, before first paint):
+- plays once per tab session (`sessionStorage["bx:v1"]`); reloads and back-navigation show the site
+- never with `prefers-reduced-motion`, never on a deep link (`/#lab`)
+- `?build` forces it (shareable demo link); `?bxspeed=4` speeds it up; `?bxdebug` exposes `window.__bx`
+- Skip button, `Esc` or `Tab` finish instantly — keyboard users never focus a hidden layer
+- Replay is offered on the pill when the build completes
+
+**Failsafes.** If the engine hasn't taken over 3s after load (blocked script, network error), the
+page shows normally. Any runtime error, or a task running >20s, finishes everything instantly.
+`pagehide` finishes it too, so a back-forward cache restore never shows a half-built page.
+
+**Interplay with existing systems.** The lead modal's auto-open is held while the build runs
+(`html.bx-live`) — the camera's scrolling isn't the visitor's and build time isn't dwell — and its
+dwell timer restarts on the `bx:done` event. The hero entrance and scroll reveals are suppressed only
+on units being built; units never reached keep their original reveal.
+
+**Verified** (Playwright, desktop 1440x900 and mobile 390x844): completed build vs. the unmodified
+site — 0 differing pixels at every viewport position (live demos masked) and an identical DOM; same
+for the skip path. No frame shows finished content before the build takes over. CLS from the overlay
+is 0. Cost: the engine is a separate 17KB-gz chunk fetched only when the intro plays; on those first
+visits LCP moves to when the hero text is typed (~2.7s unthrottled), repeat visits are unchanged.
+
+**To turn it off:** delete the `bx-boot` snippet in `index.html` `<head>` — nothing else loads it.

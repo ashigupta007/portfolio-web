@@ -147,8 +147,12 @@ export function initLeadModal() {
   if (snoozed()) return;
 
   let armed = true;
+  // The AI build intro (src/build) holds auto-open while it runs: its camera's
+  // scrolling isn't the visitor's, and its runtime isn't dwell. Dwell restarts
+  // from the moment the finished page is handed over ("bx:done").
+  const building = () => document.documentElement.classList.contains("bx-live");
   const fire = (source) => {
-    if (!armed || opened || document.querySelector("dialog[open]")) return;
+    if (!armed || opened || building() || document.querySelector("dialog[open]")) return;
     armed = false;
     cleanup();
     openLead(source);
@@ -164,7 +168,11 @@ export function initLeadModal() {
     if (e.clientY <= 0 && window.matchMedia("(pointer: fine)").matches) fire("exit_intent");
   };
 
-  const timer = setTimeout(() => fire("dwell"), AUTO_OPEN.afterMs);
+  let timer = setTimeout(() => fire("dwell"), AUTO_OPEN.afterMs);
+  document.addEventListener("bx:done", () => {
+    clearTimeout(timer);
+    if (armed) timer = setTimeout(() => fire("dwell"), AUTO_OPEN.afterMs);
+  });
 
   function cleanup() {
     clearTimeout(timer);

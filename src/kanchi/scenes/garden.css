@@ -1,0 +1,105 @@
+[data-scene="garden"] {
+  grid-template-rows: minmax(0, 1fr); /* keep tall content inside the safe area */
+  background: linear-gradient(180deg, #eef3e6 0%, #e4ecdb 55%, #d7e3cc 100%);
+  padding-left: 12px;
+  padding-right: 12px;
+  transition: background 1.6s;
+}
+[data-scene="garden"]:has(.gd.all) { background: linear-gradient(180deg, #fbe9d3 0%, #f1e3cf 55%, #e3dcc4 100%); }
+
+.gd {
+  width: min(100%, 520px);
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.gd-head { text-align: center; display: grid; gap: 6px; }
+.gd-title { font-size: clamp(28px, 8vw, 42px); }
+.gd-over { display: grid; place-items: center; }
+.gd-over > * { grid-area: 1 / 1; transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); }
+.gd-end { margin: 0; font-size: 21px; line-height: 1.2; color: #8b5a3c; opacity: 0; transform: translateY(6px); padding: 0 8px; }
+.gd.all .gd-end { opacity: 1; transform: none; transition-delay: 0.3s; }
+.gd.all .gd-eyebrow { opacity: 0; }
+
+.gd-wrap { position: relative; min-height: 0; }
+.gd-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; -webkit-tap-highlight-color: transparent; }
+
+/* plots ------------------------------------------------------------------ */
+.gd-svg .plot { cursor: pointer; outline: none; }
+.gd-svg .mound { fill: #7a5c48; transition: fill 0.8s; }
+.gd-svg .plot.wet .mound { fill: #523b2e; }
+.gd-svg .plot:focus-visible .mound { stroke: #3d2a3f; stroke-width: 2; }
+.gd-svg .plot:not(.grown) .mound { animation: gd-breathe 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.gd-svg .plot:nth-of-type(2n) .mound { animation-delay: -1.2s; }
+@keyframes gd-breathe { 50% { transform: scaleY(1.18); } }
+.gd-svg .sprout { opacity: 0.9; transition: opacity 0.4s; }
+.gd-svg .plot.grown .sprout { opacity: 0; }
+
+.gd-svg .stem { stroke-dasharray: 260; stroke-dashoffset: 260; }
+.gd-svg .plot.grown .stem { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s cubic-bezier(0.45, 0.05, 0.3, 1); }
+.gd-svg .leaf { opacity: 0; }
+.gd-svg .leaves { transform-box: fill-box; }
+.gd-svg .plot.grown .leaf { opacity: 1; transition: opacity 0.5s 0.6s; }
+.gd-svg .bloom { transform: scale(0) rotate(-70deg); transform-box: fill-box; transform-origin: center; }
+.gd-svg .plot.grown .bloom { transform: none; transition: transform 0.9s 0.95s var(--ease-spring); }
+.gd-svg .plot.pre .stem, .gd-svg .plot.pre .bloom, .gd-svg .plot.pre .leaf { transition: none; }
+.gd-svg .plot.grown .bloom { animation: gd-sway 5s ease-in-out infinite 2s; }
+.gd-svg .plot:nth-of-type(2n).grown .bloom { animation-duration: 6.2s; }
+@keyframes gd-sway { 0%, 100% { rotate: 0deg; } 50% { rotate: 7deg; } }
+.gd-svg .plot.wiggle .bloom { animation: gd-wiggle 0.8s var(--ease-spring); }
+@keyframes gd-wiggle { 25% { rotate: -16deg; scale: 1.12; } 55% { rotate: 12deg; } 80% { rotate: -5deg; } }
+
+/* watering can */
+.gd-svg .can { transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
+.gd-svg .can-tilt { transition: transform 0.35s var(--ease-out); animation: gd-hover 3.4s ease-in-out infinite; }
+.gd-svg .can.pour .can-tilt { transform: rotate(-35deg); animation: none; }
+@keyframes gd-hover { 50% { transform: translateY(-3px) rotate(-3deg); } }
+.gd-svg .drops { opacity: 0; transition: opacity 0.2s; }
+.gd-svg .drops.on { opacity: 1; }
+.gd-svg .drops.on .drop { animation: gd-drop 0.6s linear infinite; }
+@keyframes gd-drop { from { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { transform: translateY(78px); opacity: 0; } }
+
+/* golden hour + the two of us */
+.gd-svg .gold { opacity: 0; transition: opacity 2.2s; }
+.gd-svg.all .gold { opacity: 1; }
+.gd-svg .sun { transition: transform 2.6s var(--ease-out); }
+.gd-svg.all .sun { transform: translate(-6px, 34px); }
+.gd-svg .ending { opacity: 0; transform: translateY(10px); transition: opacity 1s 0.6s, transform 1.2s 0.6s var(--ease-out); pointer-events: none; }
+.gd-svg.all .ending { opacity: 1; transform: none; pointer-events: auto; }
+.gd-svg.pre .ending, .gd-svg.pre .gold, .gd-svg.pre .sun { transition: none; }
+.gd-svg .fly { offset-rotate: 0deg; }
+.gd-svg.all .fly.f1 { offset-path: path("M60 250 C100 200 140 240 120 180 C100 130 160 150 150 120"); animation: gd-fly 9s ease-in-out infinite alternate; }
+.gd-svg.all .fly.f2 { offset-path: path("M300 240 C260 210 280 170 240 160 C210 150 230 120 260 110"); animation: gd-fly 11s ease-in-out infinite alternate -3s; }
+.gd-svg .fly path { animation: gd-flap 0.32s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes gd-fly { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes gd-flap { to { transform: scaleX(0.45); } }
+
+/* caption ---------------------------------------------------------------- */
+.gd-cap { min-height: 7.2em; text-align: center; display: grid; align-content: start; gap: 2px; padding: 4px 10px 0; }
+.gd-cap .k-eyebrow { min-height: 1em; color: #6c7a62; }
+.gd-value { margin: 0; font-size: 34px; line-height: 1.05; }
+.gd-note { margin: 2px auto 0; max-width: 30ch; font: italic 400 17px/1.45 var(--f-display); color: #3d4a38; }
+.gd-cap.hint { align-content: center; }
+.gd-cap.hint .gd-value { font-size: 24px; color: #5d7558; }
+.gd-cap.swap > * { animation: gd-swap 0.6s var(--ease-out) both; }
+.gd-cap.swap > :nth-child(3) { animation-delay: 0.1s; }
+@keyframes gd-swap { from { opacity: 0; transform: translateY(6px); } }
+
+@media (max-height: 700px) {
+  .gd-over { display: none; }
+  .gd-title { font-size: 26px; }
+  .gd-cap { min-height: 5.6em; }
+  .gd-value { font-size: 27px; }
+  .gd-note { font-size: 15px; line-height: 1.38; }
+}
+@media (min-width: 900px) and (min-height: 640px) {
+  .gd { width: min(100%, 940px); grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 36px; }
+  .gd-head { grid-column: 1 / -1; }
+  .gd-cap { align-self: center; text-align: left; }
+  .gd-note { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gd-svg *, .gd-cap > * { animation: none !important; }
+  .gd-svg .plot.grown .stem, .gd-svg .plot.grown .bloom, .gd-svg .plot.grown .leaf, .gd-svg .ending, .gd-svg .gold { transition-duration: 0.35s !important; transition-delay: 0s !important; }
+}

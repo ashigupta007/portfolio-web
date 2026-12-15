@@ -1,0 +1,119 @@
+[data-scene="capsule"] {
+  grid-template-rows: minmax(0, 1fr); /* keep tall content inside the safe area */
+  background:
+    radial-gradient(80% 45% at 50% 38%, rgba(255, 246, 226, 0.75), rgba(255, 246, 226, 0) 70%),
+    linear-gradient(180deg, #efe7f6 0%, #e4daf0 60%, #d9cdea 100%);
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.cp {
+  width: min(100%, 520px);
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.cp-head { text-align: center; display: grid; gap: 6px; justify-items: center; }
+.cp-title { font-size: clamp(28px, 8vw, 42px); }
+.cp-chip { background: rgba(107, 78, 147, 0.14); color: #4f3a73; text-transform: none; letter-spacing: 0.02em; }
+.cp-chip:empty { display: none; }
+
+/* the tin */
+.cp-stage {
+  position: relative; min-height: 0; width: 100%;
+  border: 0; background: none; padding: 0; cursor: pointer;
+  display: grid; place-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.cp-stage:focus-visible { outline: 2px solid rgba(107, 78, 147, 0.5); outline-offset: 4px; border-radius: 20px; }
+.cp-tin { width: min(100%, 360px); height: 100%; max-height: 330px; display: block; overflow: visible; }
+.cp.loading .cp-tin { animation: cp-breathe 1.6s ease-in-out infinite; }
+@keyframes cp-breathe { 50% { opacity: 0.7; } }
+.cp-tin .tw { animation: cp-tw 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.cp-tin .tw.slow { animation-duration: 4.8s; animation-delay: -1.4s; }
+@keyframes cp-tw { 50% { opacity: 0.3; transform: scale(0.6); } }
+
+.cp-tin .cp-lid, .cp-tin .cp-lock, .cp-tin .cp-bow, .cp-tin .cp-letter-in, .cp-tin .cp-glow, .cp-tin .cp-ribbon-v { transform-box: fill-box; }
+.cp-tin .cp-glow { opacity: 0; transition: opacity 0.8s; }
+.cp-tin .cp-letter-in { opacity: 0; }
+.cp.openable .cp-lock { display: none; }
+.cp.openable:not(.opening) .cp-stage { animation: cp-call 2.6s ease-in-out infinite 0.6s; }
+@keyframes cp-call { 0%, 100% { transform: none; } 50% { transform: translateY(-4px) scale(1.01); } }
+.cp.openable:not(.opening) .cp-glow { opacity: 0.6; animation: cp-pulse 2.6s ease-in-out infinite; }
+@keyframes cp-pulse { 50% { opacity: 0.25; } }
+
+/* locked: a little shake when tapped */
+.cp-stage.jiggle .cp-lock { animation: cp-jiggle 0.55s var(--ease-out); transform-origin: 50% 0%; }
+.cp-stage.jiggle .cp-tin { animation: cp-nudge 0.5s var(--ease-out); }
+@keyframes cp-jiggle { 20% { transform: rotate(-14deg); } 45% { transform: rotate(10deg); } 70% { transform: rotate(-5deg); } }
+@keyframes cp-nudge { 30% { transform: translateX(-3px); } 60% { transform: translateX(2px); } }
+
+/* opening: ribbon slips, lid lifts away, the letter rises */
+.cp.opening .cp-bow { animation: cp-bow 0.6s var(--ease-out) forwards; transform-origin: 50% 0%; }
+@keyframes cp-bow { to { opacity: 0; transform: translateY(-18px) scale(0.7) rotate(-12deg); } }
+.cp.opening .cp-ribbon-v { transition: opacity 0.4s 0.2s; opacity: 0; }
+.cp.opening .cp-lid { animation: cp-lid 0.9s 0.35s var(--ease-out) forwards; transform-origin: 100% 100%; }
+@keyframes cp-lid { to { transform: translate(70px, -46px) rotate(24deg); opacity: 0; } }
+.cp.opening .cp-letter-in { animation: cp-rise 1s 0.6s var(--ease-spring) forwards; }
+@keyframes cp-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(-58px); } }
+.cp.opening .cp-glow { opacity: 1; animation: none; }
+
+/* opened: the tin bows out and the letter takes its place */
+.cp.opened { grid-template-rows: auto minmax(0, 1fr); }
+.cp.opened .cp-stage, .cp.opened .cp-info { display: none; }
+
+.cp-info { text-align: center; display: grid; gap: 8px; justify-items: center; min-height: 6.6em; align-content: start; }
+.cp-line { margin: 0; font: 400 20px/1.35 var(--f-display); color: var(--fg); max-width: 26ch; }
+.cp.openable .cp-line { font-family: var(--f-hand); font-size: 26px; color: #6b4e93; }
+.cp-sub { margin: 0; font: italic 400 16px/1.45 var(--f-display); color: var(--fg-soft); max-width: 32ch; }
+.cp-days { background: rgba(255, 255, 255, 0.6); color: #4f3a73; }
+.cp-days:empty { display: none; }
+.cp.loading .cp-info { opacity: 0; }
+.cp-info > * { animation: cp-in 0.7s var(--ease-out) both; }
+.cp-info > :nth-child(2) { animation-delay: 0.12s; }
+.cp-info > :nth-child(3) { animation-delay: 0.24s; }
+@keyframes cp-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* the letter */
+.cp-scroll {
+  min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none; outline: none; padding: 14px 2px 30px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 26px), transparent);
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 26px), transparent);
+}
+.cp-scroll.moved { -webkit-mask-image: linear-gradient(180deg, transparent, #000 20px, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(180deg, transparent, #000 20px, #000 calc(100% - 26px), transparent); }
+.cp-scroll::-webkit-scrollbar { display: none; }
+.cp-paper {
+  position: relative;
+  padding: 26px 22px 22px;
+  border-radius: 4px;
+  color: #33274a;
+  opacity: 0;
+  transform: translateY(24px) scale(0.98);
+  transition: opacity 0.9s var(--ease-out), transform 1s var(--ease-out);
+  box-shadow: 0 1px 2px rgba(51, 39, 74, 0.1), 0 24px 40px -26px rgba(51, 39, 74, 0.55);
+}
+.cp.instant .cp-paper { transition: none; }
+.cp-paper.in { opacity: 1; transform: none; }
+.cp-paper::before {
+  content: ""; position: absolute; top: -10px; left: 50%; width: 30px; height: 30px; transform: translateX(-50%);
+  border-radius: 50%; background: radial-gradient(circle at 40% 35%, #c76a82, #8b3f5c 70%);
+  box-shadow: 0 2px 4px rgba(51, 39, 74, 0.3);
+}
+.cp-ltitle { margin: 6px 0 12px; text-align: center; font: italic 400 24px/1.2 var(--f-display); color: #6b4e93; }
+.cp-p { margin: 0 0 12px; font: 400 23px/1.4 var(--f-hand); }
+.cp-lsign { margin: 16px 0 0; text-align: right; font: 400 24px/1.3 var(--f-hand); color: #8b3f5c; }
+.cp-meta { margin: 18px 0 0; text-align: center; font: 600 10px/1.4 var(--f-ui); letter-spacing: 0.16em; text-transform: uppercase; color: #8a7aa6; }
+
+@media (max-height: 700px) {
+  .cp-head .k-eyebrow { display: none; }
+  .cp-title { font-size: 26px; }
+  .cp-info { min-height: 5.4em; gap: 6px; }
+  .cp-line { font-size: 17px; }
+  .cp-sub { font-size: 14px; line-height: 1.38; }
+  .cp-p { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp *, .cp-stage { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

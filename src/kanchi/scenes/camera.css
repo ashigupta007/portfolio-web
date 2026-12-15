@@ -1,0 +1,170 @@
+/* 11 · instant camera */
+.cam {
+  --cw: min(76vw, 290px, calc((var(--vh) - 410px) / 1.32));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.cam-head .k-sub { margin: 6px auto 0; max-width: 21em; font-size: clamp(17px, 4.6vw, 20px); }
+
+.cam-rig {
+  position: relative;
+  width: var(--cw);
+  height: calc(var(--cw) * 1.32);
+  flex: none;
+}
+.cam-body {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 2;
+  transform-origin: 50% 30%;
+  transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out), filter 0.6s;
+}
+.cam-body.dim { opacity: 0.28; transform: scale(0.93) translateY(-3%); filter: saturate(0.5); }
+.cam-svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 16px 18px rgba(47, 58, 44, 0.2)); }
+.cam-brand { font: italic 600 13px var(--f-display); fill: #a3927a; letter-spacing: 0.08em; }
+.cam-btn { transform-box: fill-box; }
+
+/* invisible, generous hit area over the little red shutter */
+.cam-top {
+  position: absolute;
+  z-index: 2;
+  left: calc(82.3% - 26px);
+  top: calc(var(--cw) * 0.115 - 24px);
+  width: 52px;
+  height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+}
+.cam-body.dim ~ .cam-top { pointer-events: none; }
+
+/* ---- the print */
+.cam-print {
+  position: absolute;
+  left: 13%;
+  width: 74%;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 5.5% 5.5% 0;
+  background: #fdfbf5;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(40, 30, 20, 0.18), 0 10px 22px -12px rgba(40, 30, 20, 0.45);
+  transform-origin: 50% 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.cam-print.ejecting { pointer-events: none; }
+.cam-print.held {
+  z-index: 3;
+  transform: rotate(-2.5deg);
+  box-shadow: 0 2px 4px rgba(40, 30, 20, 0.16), 0 26px 40px -18px rgba(40, 30, 20, 0.55);
+}
+.cam-print .ph {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #1f1d1b;
+}
+.cam-print .ph .photo {
+  position: absolute;
+  inset: 0;
+  background: #1f1d1b;
+  --d: var(--dev, 0);
+  opacity: calc(0.15 + var(--d) * 1.1);
+  filter:
+    brightness(calc(0.55 + var(--d) * 0.45))
+    sepia(calc(0.85 - var(--d) * 0.85))
+    contrast(calc(0.65 + var(--d) * 0.35))
+    blur(calc((1 - var(--d)) * 2.5px));
+}
+.cam-print .chem {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 80% at 30% 20%, rgba(120, 132, 140, 0.55), transparent 60%),
+    linear-gradient(170deg, #4e5a5c, #343b3d 55%, #5d5547);
+  opacity: calc(1 - var(--dev, 0) * 1.35);
+  pointer-events: none;
+}
+.cam-print.developed .chem { display: none; }
+.cam-print figcaption {
+  margin: 0;
+  padding: 0.45em 0.3em 0.75em;
+  font-size: max(15px, calc(var(--cw) * 0.066));
+  line-height: 1.06;
+  color: #2c3c6c;
+  text-wrap: balance;
+}
+.cam-print .ink {
+  display: inline-block;
+  clip-path: inset(-0.2em 100% -0.3em 0);
+  transition: clip-path 2.2s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+.cam-print.captioned .ink { clip-path: inset(-0.2em 0 -0.3em 0); }
+
+/* ---- under the camera */
+.cam-hint {
+  margin: 0;
+  min-height: 1.3em;
+  font-size: 21px;
+  line-height: 1.15;
+  color: var(--fg-soft);
+  max-width: 19em;
+}
+.cam-hint.out { color: var(--accent); font-size: 22px; }
+.cam-shutter .dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #e8a0a8;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+.cam-shutter:disabled { opacity: 0.55; cursor: default; }
+
+.cam-shelf {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  min-height: 62px;
+  padding-top: 4px;
+}
+.cam-thumb {
+  appearance: none;
+  border: 0;
+  margin: 0 -2px;
+  width: 46px;
+  height: 56px;
+  padding: 4px 4px 11px;
+  background: #fdfbf5;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(40, 30, 20, 0.2), 0 6px 12px -8px rgba(40, 30, 20, 0.5);
+  transform: rotate(var(--r, 0deg));
+  transition: transform 0.35s var(--ease-spring);
+  cursor: pointer;
+}
+.cam-thumb.on { transform: translateY(-7px) rotate(0deg); box-shadow: 0 0 0 2px var(--accent), 0 8px 14px -8px rgba(40, 30, 20, 0.5); }
+.cam-thumb .tph { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; }
+.cam-thumb .tph .photo { position: absolute; inset: 0; }
+
+.cam-flash {
+  position: absolute;
+  inset: 0;
+  background: #fffdf6;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+
+@media (max-height: 700px) {
+  .cam { --cw: min(76vw, 290px, calc((var(--vh) - 318px) / 1.32)); gap: 6px; }
+  .cam-head .k-sub { display: none; }
+  .cam-hint { font-size: 19px; }
+  .cam-shelf { min-height: 54px; }
+  .cam-thumb { width: 44px; height: 52px; padding-bottom: 9px; }
+}

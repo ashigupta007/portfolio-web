@@ -1,0 +1,152 @@
+/* The public gate of /kanchi. Self-contained: shares nothing with the portfolio. */
+@font-face { font-family: "Fraunces"; src: url("/kanchi/fonts/fraunces.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("/kanchi/fonts/fraunces-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("/kanchi/fonts/caveat.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+html, body { margin: 0; height: 100%; }
+body {
+  background: #f6e9e2;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+}
+
+.kg {
+  --ink: #3a2328;
+  --soft: #7a5a60;
+  --cherry: #b3263e;
+  --rose: #d9687c;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: fixed; inset: 0;
+  overflow-y: auto;
+  display: grid; place-items: center;
+  padding: calc(20px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+  color: var(--ink);
+  font-family: "Fraunces", Georgia, serif;
+  background:
+    radial-gradient(90% 55% at 50% 0%, #fdf6ef 0%, rgba(253, 246, 239, 0) 70%),
+    radial-gradient(70% 50% at 100% 100%, #efd3d6 0%, rgba(239, 211, 214, 0) 70%),
+    radial-gradient(60% 45% at 0% 85%, #e9dcef 0%, rgba(233, 220, 239, 0) 70%),
+    #f6e9e2;
+  transition: opacity 0.45s ease;
+}
+.kg[data-state="checking"] { opacity: 0; }
+.kg.kg-gone { opacity: 0; pointer-events: none; }
+.kg-noscript { font-size: 18px; text-align: center; }
+
+.kg-card {
+  width: min(100%, 400px);
+  text-align: center;
+  display: grid; justify-items: center;
+  animation: kg-in 0.9s var(--ease) both;
+}
+@keyframes kg-in { from { opacity: 0; transform: translateY(12px); } }
+.kg-eyebrow {
+  margin: 0 0 10px;
+  font: 600 11.5px/1.2 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.26em; text-transform: uppercase; color: var(--cherry);
+}
+.kg-title {
+  margin: 0;
+  font: italic 400 clamp(46px, 14vw, 64px)/1 "Fraunces", Georgia, serif;
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 144;
+}
+.kg-lede { margin: 10px 0 0; font-size: 19px; line-height: 1.4; color: var(--soft); max-width: 30ch; }
+.kg-small { font-size: 16px; }
+
+/* the guards and their gift */
+.kg-stage {
+  position: relative;
+  width: min(100%, 300px); height: 150px;
+  margin: 18px 0 6px;
+  display: grid; grid-template-columns: 1fr 1.05fr 1fr; align-items: end;
+}
+.kg-guard { height: 150px; }
+.kg-guard svg, .kg-box svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.kg-box { height: 96px; margin-bottom: 4px; filter: drop-shadow(0 10px 12px rgba(120, 50, 60, 0.18)); }
+.kg-stage[data-mood="idle"] .kg-guard { animation: kg-breathe 3.6s ease-in-out infinite; transform-origin: 50% 100%; }
+.kg-stage[data-mood="idle"] .kg-k { animation-delay: -1.8s; }
+@keyframes kg-breathe { 50% { transform: scaleY(1.02); } }
+.kg-stage[data-mood="yes"] .kg-guard { animation: kg-hop 0.55s var(--ease) 2; }
+.kg-stage[data-mood="yes"] .kg-k { animation-delay: 0.12s; }
+.kg-stage[data-mood="yes"] .kg-box { animation: kg-hop 0.6s var(--ease) 0.2s 2; }
+@keyframes kg-hop { 40% { transform: translateY(-12px); } }
+.kg-stage[data-mood="nope"] .kg-guard { animation: kg-no 0.5s ease-in-out; }
+@keyframes kg-no { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.kg-stage[data-mood="wait"] .kg-guard { animation: kg-breathe 5s ease-in-out infinite; transform-origin: 50% 100%; }
+
+/* the form */
+.kg-form { width: 100%; display: grid; gap: 10px; margin-top: 6px; }
+.kg-label { font: 400 25px/1.2 "Caveat", "Bradley Hand", cursive; color: var(--ink); }
+.kg-field { position: relative; }
+.kg-field input {
+  box-sizing: border-box;
+  width: 100%; height: 56px;
+  padding: 0 56px 0 20px;
+  border: 1.5px solid #e2c3c6;
+  border-radius: 18px;
+  background: rgba(255, 252, 248, 0.9);
+  color: var(--ink);
+  font: 500 18px/1 ui-sans-serif, system-ui, -apple-system, sans-serif; /* 16px+ stops iOS zooming in */
+  letter-spacing: 0.06em;
+  box-shadow: inset 0 2px 6px rgba(120, 60, 70, 0.06);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.kg-field input:focus-visible, .kg-field input:focus { border-color: var(--rose); box-shadow: 0 0 0 4px rgba(217, 104, 124, 0.18); }
+.kg-eye {
+  position: absolute; right: 4px; top: 4px;
+  width: 48px; height: 48px;
+  border: 0; border-radius: 14px; background: transparent; color: var(--soft);
+  display: grid; place-items: center; cursor: pointer;
+}
+.kg-eye:focus-visible { outline: 2px solid var(--rose); outline-offset: -2px; }
+.kg-eye svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.kg-eye .x { opacity: 1; transition: opacity 0.2s; }
+.kg-eye[aria-pressed="true"] .x { opacity: 0; }
+.kg-msg { min-height: 1.4em; margin: 0; font-size: 16.5px; line-height: 1.35; color: var(--cherry); font-style: italic; }
+.kg-go {
+  height: 56px; border: 0; border-radius: 999px;
+  padding: 0 28px;
+  background: var(--cherry); color: #fff7f2;
+  font: 500 19px/1 "Fraunces", Georgia, serif;
+  box-shadow: 0 12px 24px -12px rgba(140, 20, 45, 0.6);
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s, opacity 0.2s;
+}
+.kg-go:active { transform: scale(0.98); }
+.kg-go:disabled { opacity: 0.75; cursor: progress; }
+.kg-go:focus-visible { outline: 3px solid #f0b8c2; outline-offset: 3px; }
+.kg-sign { margin: 22px 0 0; font: 400 21px/1 "Caveat", cursive; color: #a07a80; }
+.kg-link {
+  margin-top: 18px; padding: 12px 14px; border: 0; background: none;
+  font: italic 400 16px/1 "Fraunces", Georgia, serif; color: var(--soft);
+  text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+}
+
+.kg.kg-shake .kg-field { animation: kg-shake 0.42s ease-in-out; }
+@keyframes kg-shake { 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+
+/* countdown */
+.kg-count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; margin-top: 8px; }
+.kg-count div {
+  display: grid; gap: 4px; padding: 14px 4px 12px;
+  border-radius: 16px; background: rgba(255, 252, 248, 0.75);
+  box-shadow: 0 1px 0 rgba(120, 60, 70, 0.06), 0 10px 22px -16px rgba(120, 60, 70, 0.4);
+}
+.kg-count b { font: 400 clamp(30px, 9vw, 40px)/1 "Fraunces", Georgia, serif; font-variant-numeric: tabular-nums; color: var(--ink); }
+.kg-count span { font: 600 10.5px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--soft); }
+
+.kg-opening .kg-lede { font-style: italic; }
+
+@media (max-height: 620px) {
+  .kg-stage { height: 112px; margin-top: 10px; }
+  .kg-guard { height: 112px; }
+  .kg-box { height: 72px; }
+  .kg-title { font-size: 44px; }
+  .kg-lede { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kg *, .kg *::before, .kg *::after { animation: none !important; transition: none !important; }
+}

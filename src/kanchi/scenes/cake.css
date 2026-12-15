@@ -1,0 +1,64 @@
+[data-scene="cake"] {
+  background: radial-gradient(110% 60% at 50% 46%, #fff8ef 0%, #fbefe4 52%, #f1d9d0 100%);
+  transition: background 1.2s;
+}
+.ck { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; height: 100%; max-height: 760px; gap: 6px; text-align: center; }
+.ck-head { display: grid; gap: 8px; min-height: 92px; align-content: start; padding: 4px 8px 0; }
+.ck-hint { min-height: 2.7em; max-width: 30ch; margin: 0 auto; }
+.ck-art { position: relative; width: min(88vw, 380px, 46dvh); aspect-ratio: 300 / 330; }
+.ck-svg { width: 100%; height: 100%; overflow: visible; }
+.ck-svg * { transform-box: fill-box; }
+.ck-flamewrap .ck-lean { transform-origin: 50% 100%; transition: transform 0.15s linear; }
+.ck-flame, .ck-core { transform-origin: 50% 100%; }
+.ck-glow { transform-origin: center; }
+.ck-candle .ck-lean { opacity: 0; transform: scale(0.2); transition: opacity 0.25s, transform 0.4s var(--ease-spring); }
+.ck-candle.lit .ck-lean { opacity: 1; transform: none; }
+.ck-candle.lit .ck-flame { animation: ck-flicker 0.9s ease-in-out infinite alternate; }
+.ck-candle.lit .ck-glow { animation: ck-glow 1.6s ease-in-out infinite alternate; }
+.ck-candle:nth-child(2n).lit .ck-flame { animation-duration: 1.1s; animation-delay: -0.3s; }
+.ck-candle.out .ck-lean { opacity: 0; transition: opacity 0.35s; }
+@keyframes ck-flicker {
+  0% { transform: scale(1, 1) skewX(0); }
+  40% { transform: scale(0.94, 1.06) skewX(2deg); }
+  70% { transform: scale(1.03, 0.97) skewX(-2deg); }
+  100% { transform: scale(0.97, 1.04) skewX(1deg); }
+}
+@keyframes ck-glow { to { transform: scale(1.15); opacity: 0.8; } }
+.ck-hit { cursor: pointer; }
+.ck-slice, .ck-knifepos { transform-box: view-box; }
+
+.ck-ui { display: grid; gap: 10px; justify-items: center; min-height: 172px; align-content: start; width: 100%; }
+.ck-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.ck-note { font: italic 13.5px/1.4 var(--f-display); color: var(--fg-soft); max-width: 34ch; margin: 0; }
+.ck-listen { display: inline-flex; align-items: center; gap: 4px; min-height: 50px; padding: 0 18px; font: italic 16px/1 var(--f-display); color: var(--cherry); }
+.ck-listen i { width: 4px; height: 14px; border-radius: 2px; background: currentColor; animation: ck-bar 0.8s ease-in-out infinite alternate; }
+.ck-listen i:nth-child(2) { animation-delay: -0.3s; }
+.ck-listen i:nth-child(3) { animation-delay: -0.55s; }
+@keyframes ck-bar { from { transform: scaleY(0.4); } to { transform: scaleY(1.2); } }
+
+.ck-hold { position: relative; overflow: hidden; min-width: 230px; touch-action: none; }
+.ck-holdfill { position: absolute; inset: 0; background: rgba(255, 255, 255, 0.24); transform: scaleX(0); transform-origin: 0 50%; }
+.ck-holdtxt { position: relative; }
+
+.ck-dim { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.6s; background: radial-gradient(60% 45% at 50% 48%, rgba(40, 20, 26, 0) 0%, rgba(40, 20, 26, 0.55) 70%, rgba(30, 14, 20, 0.85) 100%); }
+.scene.wishing .ck-dim { opacity: 0.15; }
+.ck { z-index: 2; }
+.scene.wishing .ck-head .k-eyebrow { opacity: 0.4; }
+.scene.wishing .ck-hint { color: #fff3e6; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35); }
+
+.ck-knifehit { position: absolute; left: calc(52% - 28px); top: 0; width: 56px; height: 52%; border: 0; background: transparent; cursor: grab; touch-action: none; }
+.ck-guide { position: absolute; left: 58%; top: 10%; width: 16px; height: 46px; color: var(--cherry); opacity: 0.7; animation: ck-nudge 1.4s ease-in-out infinite; pointer-events: none; }
+.ck-guide svg { width: 100%; height: 100%; }
+@keyframes ck-nudge { 50% { transform: translateY(8px); } }
+
+.ck-card { margin: 0; padding: 18px 22px 16px; max-width: 320px; transform-origin: 50% 0; position: relative; }
+.ck-card blockquote { margin: 0; font-size: 25px; line-height: 1.15; color: #5b2430; }
+.ck-fold { position: absolute; right: 0; top: 0; width: 22px; height: 22px; background: linear-gradient(225deg, #efe3d2 50%, rgba(0, 0, 0, 0.08) 50%); border-radius: 0 6px 0 0; }
+
+@media (max-height: 640px) {
+  .ck-head { min-height: 70px; gap: 4px; }
+  .ck-hint { font-size: 16px; }
+  .ck-art { width: min(80vw, 40dvh); }
+  .ck-ui { min-height: 150px; gap: 6px; }
+  .ck-card blockquote { font-size: 21px; }
+}

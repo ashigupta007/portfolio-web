@@ -1,0 +1,90 @@
+/* 14 · the love wheel */
+.wl {
+  --ww: min(86vw, 350px, calc(var(--vh) - 410px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.wl-head .k-sub { max-width: 20em; margin: 6px auto 0; font-size: clamp(17px, 4.6vw, 20px); }
+
+.wl-stage { position: relative; width: var(--ww); }
+.wl-disc {
+  width: 100%;
+  aspect-ratio: 320 / 336;
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  filter: drop-shadow(0 18px 20px rgba(122, 42, 55, 0.22));
+}
+.wl-disc.grab { cursor: grabbing; }
+.wl-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wl-label { font: 600 21px var(--f-hand); letter-spacing: 0.01em; }
+
+/* the prize ticket */
+.wl-card {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: min(94%, 300px);
+  padding: 18px 20px 20px;
+  translate: -50% -50%;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 70%),
+    #fff8ef;
+  border-radius: 14px;
+  border-top: 7px solid var(--tone, #b3263e);
+  outline: 1.5px dashed rgba(138, 29, 51, 0.22);
+  outline-offset: -9px;
+  box-shadow: 0 2px 4px rgba(122, 42, 55, 0.14), 0 26px 40px -18px rgba(122, 42, 55, 0.55);
+  opacity: 0;
+  scale: 0.7;
+  rotate: -5deg;
+  pointer-events: none;
+  transition: opacity 0.3s ease, scale 0.55s var(--ease-spring), rotate 0.55s var(--ease-spring);
+}
+.wl-card.on { opacity: 1; scale: 1; rotate: -1.5deg; }
+/* the ticket never blocks the wheel: grab right through it to spin again */
+.wl-card.on .k-btn { pointer-events: auto; }
+.wl-card.twist { border-top-color: #8a1d33; }
+.wl-prize { margin: 6px 0 8px; font: italic 400 clamp(28px, 8vw, 36px)/1.04 var(--f-display); color: #8a1d33; }
+.wl-text { margin: 0; font: 400 16px/1.45 var(--f-display); color: #3b2a26; }
+.wl-twist { margin: 10px 0 16px; font-size: 17px; }
+.wl-all { min-height: 46px; }
+.wl-spin { min-width: 150px; }
+.wl-spin:disabled { opacity: 0.55; }
+
+/* everything, all at once */
+.wl-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  padding: calc(var(--top-h) + var(--safe-t) + 4px) calc(14px + var(--safe-r)) calc(92px + var(--safe-b)) calc(14px + var(--safe-l));
+  background: color-mix(in srgb, var(--bg) 97%, transparent);
+}
+.wl-sheet-in { height: 100%; max-width: 520px; margin: 0 auto; overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 0; }
+.wl-sheet-h { margin: 6px 0 16px; text-align: center; font-size: 32px; color: #8a1d33; }
+.wl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.wl-list li {
+  padding: 14px 18px 16px;
+  background: #fff8ef;
+  border-radius: 12px;
+  border-left: 6px solid var(--tone);
+  rotate: var(--r, 0deg);
+  text-align: left;
+  box-shadow: 0 1px 2px rgba(122, 42, 55, 0.12), 0 10px 16px -12px rgba(122, 42, 55, 0.45);
+}
+.wl-chip { display: block; margin-bottom: 4px; font: italic 400 22px/1.1 var(--f-display); color: #8a1d33; }
+.wl-li { display: block; font: 400 16px/1.45 var(--f-display); color: #3b2a26; }
+.wl-sheet-foot { position: sticky; bottom: 0; margin-top: 6px; padding: 26px 0 6px; text-align: center; background: linear-gradient(color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 24px); }
+
+@media (max-height: 700px) {
+  .wl { --ww: min(86vw, 350px, calc(var(--vh) - 318px)); gap: 8px; }
+  .wl-head .k-sub { display: none; }
+  .wl-card { padding: 14px 16px 16px; }
+  .wl-prize { font-size: 26px; margin: 4px 0 6px; }
+  .wl-text { font-size: 15px; line-height: 1.4; }
+}

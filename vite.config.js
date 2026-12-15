@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import { fileURLToPath } from "node:url";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { kanchiMiddleware } from "./scripts/kanchi/adapter.mjs";
 
 const root = fileURLToPath(new URL("./", import.meta.url));
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -58,6 +59,49 @@ function htmlIncludes() {
   };
 }
 
+/**
+ * /kanchi is a page of this site like /ux-audit; its code lives in src/kanchi.
+ * What is personal (words, photos, music) never enters the build: it lives in
+ * the git-ignored private/kanchi, sealed into the encrypted vault/kanchi, and
+ * is served only through the signed-in API. So this plugin:
+ *  - runs that API under `vite dev`/`preview` exactly as on Vercel (dev reads
+ *    straight from private/ so edits show without re-sealing);
+ *  - refuses to bundle, or let the dev server hand out, anything under
+ *    private/ or vault/;
+ *  - strips the original photos from the output if they still sit in public/.
+ */
+const PRIVATE_DIRS = [at("./private/"), at("./vault/")];
+const isPrivate = (id) => PRIVATE_DIRS.some((dir) => id.startsWith(dir));
+
+function kanchi() {
+  const guard = (req, res, next) => {
+    const url = decodeURIComponent((req.url || "").split("?")[0]);
+    if (/^\/(private|vault)\//.test(url) || /^\/@fs\/.*\/(private|vault)\//.test(url)) {
+      res.statusCode = 404;
+      return res.end();
+    }
+    next();
+  };
+  return {
+    name: "kanchi-private",
+    configureServer(server) {
+      server.middlewares.use(guard);
+      server.middlewares.use(kanchiMiddleware({ workingCopy: true }));
+    },
+    configurePreviewServer(server) { server.middlewares.use(kanchiMiddleware()); },
+    load(id) {
+      if (isPrivate(id.split("?")[0])) this.error(`[kanchi] ${id} is private and can never be part of the site build`);
+    },
+    closeBundle() {
+      const leaked = at("./dist/kanchi-ashish");
+      if (existsSync(leaked)) {
+        rmSync(leaked, { recursive: true, force: true });
+        console.warn("[kanchi] removed dist/kanchi-ashish — private originals are never published");
+      }
+    },
+  };
+}
+
 /** Every case study is a real page at /work/<slug>/index.html. */
 const casePages = Object.fromEntries(
   readdirSync(at("./work"), { withFileTypes: true })
@@ -69,12 +113,18 @@ export default defineConfig({
   // real pages, not an SPA — this stops the dev server falling back to
   // index.html and serving the homepage for an unmatched path
   appType: "mpa",
-  plugins: [cleanUrls(), htmlIncludes()],
+  plugins: [cleanUrls(), htmlIncludes(), kanchi()],
   build: {
     rollupOptions: {
+      output: {
+        // the experience's lazy chunks get plain hashed names, not scene names
+        chunkFileNames: (chunk) =>
+          chunk.moduleIds.some((id) => id.includes("/src/kanchi/")) ? "assets/k-[hash].js" : "assets/[name]-[hash].js",
+      },
       input: {
         main: at("./index.html"),
         uxAudit: at("./ux-audit/index.html"),
+        kanchi: at("./kanchi/index.html"),
         ...casePages,
       },
     },

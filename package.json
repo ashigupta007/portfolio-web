@@ -6,9 +6,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "kanchi:setup": "node scripts/kanchi/setup.mjs",
+    "kanchi:seal": "node scripts/kanchi/seal.mjs",
+    "kanchi:unseal": "node scripts/kanchi/unseal.mjs",
+    "kanchi:serve": "vite build && node scripts/kanchi/serve.mjs",
+    "test:kanchi": "playwright test -c tests/kanchi/playwright.config.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "vite": "^8.1.4"
   }
 }

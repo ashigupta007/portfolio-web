@@ -1,0 +1,112 @@
+[data-scene="future"] {
+  grid-template-rows: minmax(0, 1fr); /* keep tall content inside the safe area */
+  background:
+    radial-gradient(90% 60% at 50% 18%, #fde6cf 0%, rgba(253, 230, 207, 0) 70%),
+    linear-gradient(180deg, #f6dccd 0%, #ecd2d8 60%, #dccbe4 100%);
+  padding-left: 0;
+  padding-right: 0;
+}
+.fut { width: 100%; height: 100%; display: grid; grid-template-rows: auto auto auto auto; align-content: center; gap: 10px; position: relative; }
+.fut-head { text-align: center; display: grid; gap: 6px; padding: 0 20px; }
+.fut-title { font-size: clamp(28px, 8vw, 44px); }
+
+.fut-track {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 8px calc(50% - min(41vw, 190px)) 14px;
+  align-items: center;
+  outline: none;
+  overscroll-behavior-x: contain;
+}
+.fut-track::-webkit-scrollbar { display: none; }
+.fut-card {
+  flex: 0 0 min(82vw, 380px);
+  scroll-snap-align: center;
+  background: linear-gradient(180deg, #fffdf8, #fbf3e8);
+  border-radius: 6px;
+  padding: 10px 10px 14px;
+  box-shadow: 0 1px 2px rgba(58, 35, 40, 0.08), 0 22px 40px -24px rgba(58, 35, 40, 0.55);
+  transform: rotate(var(--tilt)) scale(0.94);
+  opacity: 0.72;
+  transition: transform 0.6s var(--ease-out), opacity 0.6s;
+}
+.fut-card.active { transform: rotate(0deg) scale(1); opacity: 1; }
+.fut-art { border-radius: 3px; overflow: hidden; aspect-ratio: 4 / 3; background: #f3e3d6; }
+.fut-art svg { width: 100%; height: 100%; display: block; }
+.fut-text { padding: 12px 6px 0; display: grid; gap: 6px; }
+.fut-meta { display: flex; justify-content: space-between; align-items: center; }
+.fut-n { font: 600 11px/1 var(--f-ui); letter-spacing: 0.14em; color: var(--fg-soft); }
+.fut-label { margin: 2px 0 0; font: italic 400 22px/1.15 var(--f-display); color: #4a2b3a; }
+.fut-cap { margin: 0; font: 400 16px/1.5 var(--f-display); color: #4b3a40; font-variation-settings: "opsz" 14; }
+
+.fut-nav { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.fut-arrow { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(74, 43, 58, 0.22); background: rgba(255, 250, 242, 0.7); font-size: 18px; color: #4a2b3a; cursor: pointer; }
+.fut-arrow:disabled { opacity: 0.3; cursor: default; }
+.fut-dots { display: flex; gap: 6px; }
+.fut-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(74, 43, 58, 0.2); transition: width 0.4s var(--ease-out), background 0.4s; }
+.fut-dots i.on { width: 18px; border-radius: 3px; background: #8b3f5c; }
+.fut-end { text-align: center; margin: 0; min-height: 1.2em; font-size: 22px; color: #8b3f5c; opacity: 0; transform: translateY(8px); transition: opacity 0.9s, transform 0.9s var(--ease-out); padding: 0 24px; }
+.fut-end.in { opacity: 1; transform: none; }
+
+/* little life inside the illustrations — only on the visible card */
+.fut-card .twinkle, .fut-card .bulb, .fut-card .drop, .fut-card .steam, .fut-card .flame { animation-play-state: paused; }
+.fut-card.active .twinkle, .fut-card.active .bulb, .fut-card.active .drop, .fut-card.active .steam, .fut-card.active .flame,
+.fut-card.active .drift, .fut-card.active .bob, .fut-card.active .dash, .fut-card.active .sway, .fut-card.active .leaves,
+.fut-card.active .balloon, .fut-card.active .float-heart, .fut-card.active .float-note, .fut-card.active .ripple { animation-play-state: running; }
+.fut-art .steam { animation: fut-steam 2.6s ease-in-out infinite; transform-box: fill-box; }
+@keyframes fut-steam { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+.fut-art .drop { animation: fut-rain 0.9s linear infinite; }
+@keyframes fut-rain { from { transform: translate(0, -30px); } to { transform: translate(-10px, 250px); } }
+.fut-art .bulb { animation: fut-twinkle 2.2s ease-in-out infinite; }
+.fut-art .twinkle { animation: fut-twinkle 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes fut-twinkle { 50% { opacity: 0.45; } }
+.fut-art .flame { animation: fut-flame 0.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes fut-flame { to { transform: scale(0.85, 1.12) rotate(4deg); } }
+.fut-art .drift { animation: fut-drift 14s linear infinite; }
+@keyframes fut-drift { from { transform: translateX(-30px); } to { transform: translateX(40px); } }
+.fut-art .bob { animation: fut-bob 0.6s ease-in-out infinite alternate; }
+@keyframes fut-bob { to { transform: translateY(-1.5px); } }
+.fut-art .dash { animation: fut-dash 0.8s linear infinite; }
+@keyframes fut-dash { to { stroke-dashoffset: 24; } }
+.fut-art .sway { animation: fut-sway 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes fut-sway { 50% { transform: rotate(1.5deg) translateX(2px); } }
+.fut-art .leaves { animation: fut-leaves 7s linear infinite; }
+@keyframes fut-leaves { from { transform: translate(0, -20px); opacity: 0; } 15% { opacity: 1; } to { transform: translate(60px, 180px) rotate(40deg); opacity: 0; } }
+.fut-art .balloon { animation: fut-bal 4s ease-in-out infinite; }
+.fut-art .balloon.b2 { animation-delay: -2s; }
+@keyframes fut-bal { 50% { transform: translateY(-6px); } }
+.fut-art .float-heart, .fut-art .float-note { animation: fut-float 3.4s ease-in-out infinite; transform-box: fill-box; }
+@keyframes fut-float { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+.fut-art .ripple { animation: fut-ripple 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.fut-art .ripple.r2 { animation-delay: -0.8s; }
+@keyframes fut-ripple { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+.fut-art .zz { font-family: var(--f-hand); }
+
+@media (max-height: 700px) {
+  .fut-card { flex-basis: min(78vw, 340px); padding: 8px 8px 10px; }
+  .fut-art { aspect-ratio: 16 / 10; }
+  .fut-cap { font-size: 15px; line-height: 1.42; }
+  .fut-label { font-size: 19px; }
+  .fut-title { font-size: 26px; }
+  .fut-head .k-eyebrow { display: none; }
+  .fut-text { gap: 4px; padding-top: 8px; }
+  .fut-end { display: none; }
+}
+@media (max-height: 620px) {
+  .fut { gap: 6px; }
+  .fut-title { font-size: clamp(21px, 6.6vw, 26px); }
+  .fut-art { aspect-ratio: 2 / 1; }
+  .fut-cap { font-size: 14px; line-height: 1.4; }
+  .fut-label { font-size: 18px; }
+  .fut-track { padding-top: 4px; padding-bottom: 8px; }
+}
+@media (min-width: 900px) {
+  .fut-track { padding-inline: calc(50% - 190px); }
+}
+
+.fut-photo { position: relative; overflow: hidden; }
+.fut-photo .photo, .fut-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

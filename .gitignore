@@ -23,3 +23,14 @@ dist-ssr
 *.sln
 *.sw?
 .env
+
+# Private birthday experience — personal photos, letters and build output.
+# NEVER commit these: the repository is public. Only the encrypted vault/ is safe to commit.
+private/
+public/kanchi-ashish/
+.env*.local
+test-results/
+playwright-report/
+__pycache__/
+.vercel
+.env*

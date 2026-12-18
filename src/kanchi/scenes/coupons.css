@@ -169,3 +169,6 @@
   .cp-body, .cp-cover { transition: none; }
   .cp-coupon.stamping .cp-stamp { animation: none; }
 }
+
+/* tells her a redeemed coupon reaches Ashish */
+.cp-copynote { margin: -4px 0 14px; text-align: center; font-size: 21px; color: var(--accent, #9b2c3f); opacity: 0.85; }

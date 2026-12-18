@@ -4,10 +4,11 @@
  * then run one production-like server per scenario in tests/kanchi/env.mjs.
  */
 import { spawn, spawnSync } from "node:child_process";
+import { rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { hashPassword } from "../../api/_lib/kanchi/auth.js";
-import { CAPSULE, PW, SERVERS, SESSION_SECRET, UNLOCK, VAULT_DIR, VAULT_KEY } from "./env.mjs";
+import { CAPSULE, PW, REPLY_DIR, SERVERS, SESSION_SECRET, UNLOCK, VAULT_DIR, VAULT_KEY } from "./env.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const base = {
@@ -22,6 +23,9 @@ const base = {
   KANCHI_CAPSULE_UNLOCK_AT: CAPSULE,
 };
 delete base.VERCEL;
+// replies are saved to files in tests, never sent to the real Google Analytics
+for (const k of Object.keys(base)) if (k.startsWith("KANCHI_GA_")) delete base[k];
+rmSync(path.join(ROOT, REPLY_DIR), { recursive: true, force: true });
 
 const run = (args) => {
   const r = spawnSync(process.execPath, args, { cwd: ROOT, env: base, stdio: "inherit" });
@@ -35,7 +39,7 @@ if (!process.env.KANCHI_SKIP_BUILD) {
 const kids = Object.entries(SERVERS).map(([name, s]) =>
   spawn(process.execPath, [path.join(ROOT, "scripts/kanchi/serve.mjs")], {
     cwd: ROOT,
-    env: { ...base, ...s.env, PORT: String(s.port) },
+    env: { ...base, ...s.env, PORT: String(s.port), KANCHI_REPLY_DIR: path.join(ROOT, REPLY_DIR, name) },
     stdio: ["ignore", "inherit", "inherit"],
   }).on("exit", (code) => code && console.error(`[servers] ${name} exited ${code}`)),
 );

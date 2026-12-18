@@ -150,3 +150,6 @@
 
 /* the top bar floats over a scrolling scene: fade the page out beneath it */
 .qz-veil { position: fixed; left: 0; right: 0; top: 0; height: calc(var(--top-h) + var(--safe-t) + 12px); background: linear-gradient(var(--bg) 72%, color-mix(in srgb, var(--bg) 0%, transparent)); z-index: 20; pointer-events: none; }
+
+/* tells her the answers reach Ashish */
+.qz-copynote { margin-top: 10px; font-size: 21px; color: var(--accent, #9b2c3f); opacity: 0.85; }

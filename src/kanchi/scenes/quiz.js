@@ -51,6 +51,8 @@ export default async function mount(el, ctx) {
   el.append(inner, h("div.qz-veil", { "aria-hidden": "true" }));
 
   let busy = false;
+  // her answers, sent to Ashish once she reaches the grade
+  let picks = [];
 
   // circle the words of an answer, sized to how they actually wrapped
   function circle(btn) {
@@ -98,6 +100,7 @@ export default async function mount(el, ctx) {
   /* -------------------------------------------------------------- a question */
   function ask(i) {
     if (busy) return;
+    if (i === 0) picks = [];
     busy = true;
     turn(() => {
       const q = qs[i];
@@ -125,6 +128,7 @@ export default async function mount(el, ctx) {
         if (paper.classList.contains("answered")) return;
         paper.classList.add("answered");
         b.classList.add("picked");
+        picks[i] = { q: q.q, a: q.answers[k].label };
         circle(b);
         opts.forEach((o) => { o.setAttribute("aria-disabled", "true"); o.tabIndex = -1; });
         b.removeAttribute("tabindex");
@@ -166,6 +170,7 @@ export default async function mount(el, ctx) {
         score,
         h("p.qz-line", { text: c.resultLine }),
         h("p.qz-after.k-hand", { text: c.resultNote }),
+        ...(c.copyNote ? [h("p.qz-copynote.k-hand", { text: c.copyNote })] : []),
       );
       const again = h("button.k-btn.ghost.qz-again", { type: "button", text: c.retake });
       again.addEventListener("click", () => ask(0), { signal });
@@ -180,6 +185,8 @@ export default async function mount(el, ctx) {
       }, ctx.reduced ? 0 : 250);
       ctx.done();
     });
+    const answers = picks.filter(Boolean);
+    if (answers.length) ctx.reply("quiz", { answers });
   }
 
   cover();

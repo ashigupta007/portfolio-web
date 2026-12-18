@@ -2,7 +2,9 @@
  * 29 · The final birthday letter. The night fades to lamplight, an envelope
  * opens, and the letter settles onto ruled paper paragraph by paragraph as
  * she reads. It ends on a photograph and one line — with a way to replay,
- * revisit, or save a little strip of photos (listed in the private content).
+ * revisit, save a little strip of photos (listed in the private content),
+ * or write back: her letter goes to Ashish (see core/replies.js), and a
+ * draft is kept on her phone until she sends it.
  */
 import { tap } from "../core/gesture.js";
 import { esc, h, wait } from "../core/ui.js";
@@ -42,14 +44,17 @@ export default async function mount(el, ctx) {
   const endText = h("div.lt-end-text", {
     html: `<h2 class="lt-end-line">${c.endLine}</h2><p class="k-sub">${esc(c.endSub)}</p>`,
   });
+  const wb = c.writeBack;
   const actions = h("div.lt-actions", {},
-    c.keepsakePhotos?.length ? h("button.k-btn", { type: "button", "data-a": "keep", text: c.keepsake }) : null,
+    wb ? h("button.k-btn", { type: "button", "data-a": "write", text: wb.button }) : null,
+    c.keepsakePhotos?.length ? h(wb ? "button.k-btn.ghost" : "button.k-btn", { type: "button", "data-a": "keep", text: c.keepsake }) : null,
     h("button.k-btn.ghost", { type: "button", "data-a": "fav", text: c.favourites }),
     h("button.k-link", { type: "button", "data-a": "replay", text: c.replay }));
   endText.append(actions);
   end.append(endPhoto, h("div.lt-end-shade"), endText);
 
-  const col = h("div.lt-col", {}, intro, letterWrap, end);
+  const reply = wb ? writeBack(wb) : null;
+  const col = h("div.lt-col", {}, intro, letterWrap, end, reply?.el);
   el.append(night, col);
   await wait(120);
   intro.classList.add("in");
@@ -117,7 +122,8 @@ export default async function mount(el, ctx) {
     if (!opened || toneRaf) return;
     toneRaf = requestAnimationFrame(() => {
       toneRaf = 0;
-      ctx.setTone(end.getBoundingClientRect().top < 72 ? "light" : "dark");
+      const onReply = reply && !reply.el.hidden && reply.el.getBoundingClientRect().top < 72;
+      ctx.setTone(!onReply && end.getBoundingClientRect().top < 72 ? "light" : "dark");
     });
   }, { passive: true, signal });
 
@@ -126,6 +132,7 @@ export default async function mount(el, ctx) {
     if (!b) return;
     if (b.dataset.a === "replay") ctx.goto(0);
     if (b.dataset.a === "fav") ctx.openChapters();
+    if (b.dataset.a === "write") reply?.open();
     if (b.dataset.a === "keep") {
       b.disabled = true;
       try {
@@ -136,6 +143,67 @@ export default async function mount(el, ctx) {
       }
     }
   }, { signal });
+
+  /** Her letter back: a sheet of ruled paper under the ending, opened by its button. */
+  function writeBack(t) {
+    const DRAFT = "kv.draft.v1";
+    const sec = h("section.lt-reply", {
+      "aria-labelledby": "lt-reply-title",
+      html: `<div class="lt-reply-sheet paper lined">
+          <h2 id="lt-reply-title" class="lt-reply-title">${esc(t.title)}</h2>
+          <p class="lt-reply-sub">${esc(t.sub)}</p>
+          <label class="sr-only" for="lt-reply-text">${esc(t.title)}</label>
+          <textarea id="lt-reply-text" class="lt-reply-text" maxlength="4000" rows="7" placeholder="${esc(t.placeholder)}"></textarea>
+          <div class="lt-reply-foot">
+            <span class="lt-reply-note">${esc(t.note)}</span>
+            <button type="button" class="k-btn lt-reply-send">${esc(t.send)}</button>
+          </div>
+          <p class="lt-reply-status" role="status" aria-live="polite"></p>
+        </div>`,
+    });
+    sec.hidden = true;
+    const sheetEl = sec.querySelector(".lt-reply-sheet");
+    const ta = sec.querySelector("textarea");
+    const send = sec.querySelector(".lt-reply-send");
+    const status = sec.querySelector(".lt-reply-status");
+    try { ta.value = localStorage.getItem(DRAFT) || ""; } catch { /* private mode */ }
+    let saveT = 0;
+    ta.addEventListener("input", () => {
+      status.textContent = "";
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { try { localStorage.setItem(DRAFT, ta.value); } catch { /* private mode */ } }, 400);
+    }, { signal });
+    send.addEventListener("click", async () => {
+      const text = ta.value.trim();
+      if (!text) { status.textContent = t.empty; ta.focus(); return; }
+      send.disabled = true;
+      status.textContent = t.sending;
+      // queued on her phone first, so it is never lost even if it can't go yet
+      const sent = await ctx.reply("letter", { text });
+      clearTimeout(saveT);
+      try { localStorage.removeItem(DRAFT); } catch { /* private mode */ }
+      ta.value = "";
+      send.disabled = false;
+      status.textContent = sent ? t.sent : t.queued;
+      ctx.sfx("paper");
+      ctx.haptic(12);
+      sheetEl.classList.remove("sent");
+      void sheetEl.offsetWidth;
+      sheetEl.classList.add("sent");
+    }, { signal });
+    return {
+      el: sec,
+      open() {
+        sec.hidden = false;
+        requestAnimationFrame(() => {
+          // scroll only the letter: scrollIntoView would also shift the fixed frame around it
+          const top = sec.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
+          el.scrollTo({ top, behavior: ctx.reduced ? "auto" : "smooth" });
+          setTimeout(() => ta.focus({ preventScroll: true }), ctx.reduced ? 0 : 600);
+        });
+      },
+    };
+  }
 
   async function keepsake() {
     const ids = c.keepsakePhotos;

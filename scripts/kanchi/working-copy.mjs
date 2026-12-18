@@ -26,7 +26,10 @@ import { pathToFileURL } from "node:url";
 const dir = process.env.KANCHI_PRIVATE;
 const json = (f, fallback) => (existsSync(path.join(dir, f)) ? JSON.parse(readFileSync(path.join(dir, f), "utf8")) : fallback);
 const content = (await import(pathToFileURL(path.join(dir, "content/index.js")).href)).default;
-process.stdout.write(JSON.stringify({ content, photos: json("assets/photos.json", { photos: {} }), media: json("assets/media.json", { audio: [] }) }));
+// only what the page uses: no original file names, editing notes or the list of photos left out
+const raw = json("assets/photos.json", { photos: {} }).photos || {};
+const photos = { photos: Object.fromEntries(Object.entries(raw).map(([id, p]) => [id, { w: p.w, h: p.h, files: p.files, lqip: p.lqip, alt: p.alt }])) };
+process.stdout.write(JSON.stringify({ content, photos, media: json("assets/media.json", { audio: [] }) }));
 `;
 
 /** @returns {Buffer} the JSON body of app/data.json */

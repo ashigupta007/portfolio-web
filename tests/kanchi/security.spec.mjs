@@ -6,7 +6,8 @@ import { createHmac } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { expect, request, test } from "@playwright/test";
-import { PW, SESSION_SECRET, url } from "./env.mjs";
+import { parseReply, toGaEvents } from "../../api/_lib/kanchi/reply.js";
+import { PW, REPLY_DIR, SESSION_SECRET, url } from "./env.mjs";
 
 // A few distinctive lines from the private letters (read at test time from the
 // git-ignored content folder, so this public file never contains them).
@@ -300,6 +301,70 @@ test.describe("after her birthday", () => {
       const res = await ctx.get(`/api/kanchi/vault?p=${p}`);
       expect([400, 404], p).toContain(res.status());
     }
+  });
+});
+
+test("her photo data carries only what the page needs", async () => {
+  const ctx = await client("after");
+  await login(ctx, PW.preview);
+  const body = await (await ctx.get("/kanchi/app/data.json")).text();
+  const { photos } = JSON.parse(body);
+  expect(Object.keys(photos)).toEqual(["photos"]); // no list of photos left out, with notes
+  for (const p of Object.values(photos.photos)) expect(Object.keys(p).sort()).toEqual(["alt", "files", "h", "lqip", "w"]);
+  expect(body).not.toMatch(/IMG_\d|\.heic|notUsed/i); // no original file names
+});
+
+test.describe("her replies", () => {
+  const coupon = { kind: "coupon", id: "t-coupon", at: Date.now(), title: "Test coupon, never real" };
+
+  test("only a signed-in page that is open for her can send one", async () => {
+    const out = await client("after");
+    expect((await out.post("/api/kanchi/reply", { data: coupon })).status()).toBe(401);
+    expect((await out.get("/api/kanchi/reply")).status()).toBe(405);
+
+    const early = await client("before");
+    await login(early, PW.guest);
+    expect((await early.post("/api/kanchi/reply", { data: coupon })).status()).toBe(423);
+
+    const ctx = await client("after");
+    await login(ctx, PW.guest);
+    const crossSite = { "Sec-Fetch-Site": "cross-site", "Sec-Fetch-Dest": "empty" };
+    expect((await ctx.post("/api/kanchi/reply", { data: coupon, headers: crossSite })).status()).toBe(403);
+    expect((await ctx.post("/api/kanchi/reply", { data: coupon, headers: { Origin: "https://elsewhere.example" } })).status()).toBe(403);
+    expect((await ctx.post("/api/kanchi/reply", { data: JSON.stringify(coupon), headers: { "Content-Type": "text/plain" } })).status()).toBe(403);
+    expect((await ctx.post("/api/kanchi/reply", { data: { ...coupon, kind: "anything" } })).status()).toBe(400);
+    expect((await ctx.post("/api/kanchi/reply", { data: { kind: "letter", text: "x".repeat(13000) } })).status()).toBe(400);
+    expect((await ctx.post("/api/kanchi/reply", { data: coupon })).status()).toBe(200);
+  });
+
+  test("a reply is saved as a note (locally; GA in production)", async () => {
+    const ctx = await client("after");
+    await login(ctx, PW.preview);
+    const mark = `quiz-${Date.now()}`;
+    const res = await ctx.post("/api/kanchi/reply", { data: { kind: "quiz", answers: [{ q: "Test question?", a: mark }] } });
+    expect(res.status()).toBe(200);
+    const dir = path.resolve(REPLY_DIR, "after");
+    const notes = readdirSync(dir).map((f) => readFileSync(path.join(dir, f), "utf8"));
+    const note = notes.find((t) => t.includes(mark));
+    expect(note).toContain("Test question?");
+    expect(note).toContain("preview login, not by her");
+  });
+
+  test("a long letter fits GA's limits and leaves out contact details", () => {
+    const text = `Ashish,\n\nCall me on +91 98765 43210 or mail me@example.com. 29-12-2026 was lovely 😊\n${"so very ".repeat(480)}\nK`;
+    const events = toGaEvents(parseReply({ kind: "letter", id: "abcd-1234", at: Date.now(), text }));
+    expect(events.length).toBeGreaterThan(30);
+    expect(events.length).toBeLessThanOrEqual(60);
+    events.forEach((e, i) => {
+      expect(e.name).toMatch(/^[a-z][a-z0-9_]{0,39}$/);
+      expect(Object.keys(e.params).length).toBeLessThanOrEqual(25);
+      for (const v of Object.values(e.params)) expect(String(v).length).toBeLessThanOrEqual(100);
+      expect(e.params.line).toBe(String(i + 1).padStart(2, "0"));
+    });
+    const all = events.map((e) => e.params.text).join(" ");
+    expect(all).not.toMatch(/98765|me@example/);
+    expect(all).toContain("29-12-2026");
+    expect(all).toContain("😊");
   });
 });
 

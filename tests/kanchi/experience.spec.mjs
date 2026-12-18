@@ -2,10 +2,10 @@
  * The experience as she'd meet it: on a phone, through the gate, into the gift.
  * Screenshots land in test-results/kanchi-shots for visual review.
  */
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { PW, url } from "./env.mjs";
+import { PW, REPLY_DIR, url } from "./env.mjs";
 
 const SHOTS = path.resolve("test-results/kanchi-shots");
 mkdirSync(SHOTS, { recursive: true });
@@ -130,6 +130,59 @@ test("the letter ends with a photo strip she can save", async ({ page }) => {
   const [download] = await Promise.all([page.waitForEvent("download"), keep.click()]);
   expect(download.suggestedFilename()).toMatch(/\.png$/);
   await shot(page, "letter-end");
+  expect(errors).toEqual([]);
+});
+
+/** The notes the "after" server has saved whose text contains mark. */
+function notesWith(mark) {
+  const dir = path.resolve(REPLY_DIR, "after");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).map((f) => readFileSync(path.join(dir, f), "utf8")).filter((t) => t.includes(mark));
+}
+
+test("what she redeems and writes back reaches Ashish", async ({ page }) => {
+  const errors = watch(page);
+  await enter(page, "after", PW.preview); // preview can jump straight to a chapter
+  await expect(page.locator("#app [data-scene]")).toBeVisible({ timeout: 20_000 });
+
+  // a coupon
+  await page.evaluate(() => { location.hash = "#coupons"; location.reload(); });
+  await page.locator(".cp-cover").click();
+  await expect(page.locator(".cp-copynote")).toBeVisible();
+  const first = page.locator(".cp-coupon").first();
+  const title = (await first.locator("h3").textContent()).trim();
+  await first.locator(".cp-redeem").click();
+  await expect(first).toHaveClass(/is-redeemed/);
+  await expect.poll(() => notesWith(title).some((t) => t.startsWith("Kanchi redeemed a coupon")), { timeout: 10_000 }).toBe(true);
+  await shot(page, "reply-coupon");
+
+  // a letter back, with a draft that survives a reload
+  await page.evaluate(() => { location.hash = "#letter"; location.reload(); });
+  await page.locator(".lt-env").click({ force: true });
+  await page.locator(".lt-skip").click();
+  const write = page.locator('.lt-actions [data-a="write"]');
+  await write.scrollIntoViewIfNeeded();
+  await expect(write).toBeVisible({ timeout: 10_000 });
+  await write.click();
+  const box = page.locator("#lt-reply-text");
+  await expect(box).toBeFocused({ timeout: 5_000 });
+  await page.locator(".lt-reply-send").click();
+  await expect(page.locator(".lt-reply-status")).not.toBeEmpty(); // "even one word counts"
+  const mark = `Happy, happy, happy ${Date.now()}`;
+  await box.fill(`Ashish,\n\n${mark}.\n\nK`);
+  await page.waitForTimeout(600); // the draft saves itself
+  await page.reload();
+  await page.locator(".lt-env").click({ force: true });
+  await page.locator(".lt-skip").click();
+  await page.locator('.lt-actions [data-a="write"]').scrollIntoViewIfNeeded();
+  await page.locator('.lt-actions [data-a="write"]').click();
+  await expect(box).toHaveValue(new RegExp(mark));
+  await shot(page, "reply-letter");
+  await page.locator(".lt-reply-send").click();
+  await expect(box).toHaveValue("");
+  await expect.poll(() => notesWith(mark).length, { timeout: 10_000 }).toBe(1);
+  expect(notesWith(mark)[0]).toMatch(/^Kanchi wrote back\n\nAshish,\n\nHappy/);
+  expect(await overflow(page)).toBe(false);
   expect(errors).toEqual([]);
 });
 

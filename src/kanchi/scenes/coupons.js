@@ -50,6 +50,7 @@ export default async function mount(el, ctx) {
       <div class="cp-inside" hidden>
         <div class="cp-binding"><span class="cp-staples" aria-hidden="true"><i></i><i></i></span><span class="cp-btitle">${c.coverTitle}</span></div>
         <p class="cp-hint" tabindex="-1">${esc(c.hint)}</p>
+        ${c.copyNote ? `<p class="cp-copynote k-hand">${esc(c.copyNote)}</p>` : ""}
         <ol class="cp-strip"></ol>
       </div>
     </div>` });
@@ -96,6 +97,7 @@ export default async function mount(el, ctx) {
       const now = Date.now();
       redeemed[it.id] = now;
       ctx.state.set("redeemed", { ...redeemed });
+      ctx.reply("coupon", { title: it.title, note: it.note || "" });
       ctx.sfx("paper");
       ctx.haptic([12, 40, 20]);
       li.classList.add("tearing");
@@ -114,6 +116,7 @@ export default async function mount(el, ctx) {
     function undo() {
       delete redeemed[it.id];
       ctx.state.set("redeemed", { ...redeemed });
+      ctx.reply("unredeem", { title: it.title });
       ctx.sfx("slide");
       setState(false);
       li.querySelector(".cp-redeem").focus({ preventScroll: true });

@@ -56,3 +56,6 @@
   .sc-actions { min-height: 56px; }
   .sc-hint { font-size: 14px; }
 }
+
+/* tells her what she won reaches Ashish */
+.sc-copynote { margin: 6px 0 0; text-align: center; font-size: 21px; color: var(--accent, #9b2c3f); opacity: 0.85; }

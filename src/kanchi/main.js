@@ -6,6 +6,7 @@
  * vault in production, straight from private/ under `npm run dev`).
  */
 import * as audio from "./core/audio.js";
+import { flushReplies, sendReply } from "./core/replies.js";
 import { store } from "./core/store.js";
 import { h, haptic, heartBurst, photo, photoUrl, preloadPhoto, reducedMotion, setPhotos } from "./core/ui.js";
 import { SCENES } from "./scenes/index.js";
@@ -39,6 +40,8 @@ async function loadData() {
 export async function mount(root, session = {}) {
   const { content, photos, media } = await loadData();
   setPhotos(photos);
+  // anything she sent while offline (or before mail was set up) goes now
+  flushReplies();
   injectCss("base", baseCss);
   document.body.classList.add("kv-body");
   const preview = session.role === "preview";
@@ -199,6 +202,7 @@ export async function mount(root, session = {}) {
       toast,
       stage,
       egg: (id, at) => egg(id, at),
+      reply: (kind, data) => sendReply(kind, data),
       later(fn, ms) { const t = setTimeout(() => { timers.delete(t); if (!ac.signal.aborted) fn(); }, ms); timers.add(t); return t; },
       loop(fn) {
         let id = 0, last = performance.now(), stopped = false;

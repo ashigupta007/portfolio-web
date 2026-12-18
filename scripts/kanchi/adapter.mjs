@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const ROUTES = new Set(["login", "logout", "session", "vault", "capsule"]);
+const ROUTES = new Set(["login", "logout", "session", "vault", "capsule", "reply"]);
 
 /** Load KANCHI_* from .env.local without overriding real env vars. */
 export function loadLocalEnv(file = path.join(ROOT, ".env.local")) {

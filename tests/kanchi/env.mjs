@@ -8,6 +8,8 @@ export const PW = { guest: "test only little secret", preview: "test only previe
 export const VAULT_KEY = createHash("sha256").update("kanchi throwaway test vault").digest("base64");
 export const SESSION_SECRET = "test-session-secret-for-local-runs-only-0123456789";
 export const VAULT_DIR = "private/kanchi/.test-vault";
+/** Where each test server saves her replies (one folder per server; never sent to GA). */
+export const REPLY_DIR = "private/kanchi/.test-replies";
 export const UNLOCK = "2026-12-29T00:00:00+05:30";
 export const CAPSULE = "2027-12-29T00:00:00+05:30";
 

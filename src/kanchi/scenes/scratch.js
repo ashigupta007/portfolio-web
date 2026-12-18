@@ -62,15 +62,25 @@ export default async function mount(el, ctx) {
   const grid = h(`div.sc-grid.n${Math.min(rewards.length, 4)}`);
   if (rewards.some((r) => r.pending)) grid.classList.add("has-pending");
   const footer = h("p.sc-footer", { text: c.footer, hidden: true });
+  const copyNote = c.copyNote ? h("p.sc-copynote.k-hand", { text: c.copyNote, hidden: true }) : null;
   const revealAll = h("button.k-link.sc-all", { type: "button", text: c.revealAll });
   const hint = h("p.sc-hint", { text: c.hint });
   const ticket = h("div.sc-ticket", {},
     h("div.sc-top", {}, h("span.k-eyebrow", { text: c.eyebrow }), h("h2.sc-title", { text: c.title })),
-    grid, footer);
+    grid, footer, copyNote);
   el.append(h("div.scene-inner.sc", {}, ticket, h("div.sc-actions", {}, hint, revealAll)));
 
   let done = false;
   let lastSfx = 0;
+
+  // what she scratches goes to Ashish as one note ("reveal all" = one note, not four)
+  const won = [];
+  let wonTimer = 0;
+  const sendWon = () => {
+    clearTimeout(wonTimer);
+    if (won.length) ctx.reply("reward", { items: won.splice(0) });
+  };
+  signal.addEventListener("abort", sendWon);
 
   rewards.forEach((rw, i) => {
     const text = h("p.sc-prize", { text: rw.text, "aria-hidden": "true" });
@@ -151,6 +161,9 @@ export default async function mount(el, ctx) {
     saved.add(p.i);
     ctx.state.set("revealed", [...saved]);
     if (!quiet) {
+      won.push(rewards[p.i].text);
+      clearTimeout(wonTimer);
+      wonTimer = setTimeout(sendWon, 2000);
       ctx.sfx("sparkle");
       ctx.haptic([8, 30, 12]);
       const r = p.panel.getBoundingClientRect();
@@ -166,7 +179,9 @@ export default async function mount(el, ctx) {
     revealAll.hidden = true;
     hint.hidden = true;
     footer.hidden = false;
+    if (copyNote) copyNote.hidden = false;
     if (!quiet) {
+      copyNote?.animate([{ opacity: 0 }, { opacity: 0.85 }], { duration: 600, delay: 900, easing: "ease-out", fill: "both" });
       footer.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: 300, easing: "ease-out", fill: "both" });
       ctx.sfx("success");
     }
